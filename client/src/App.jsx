@@ -32,7 +32,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/photo/:id" element={<PhotoDetail />} />
-        <Route path="/upload" element={protectRoute(<Upload />)} />
+        <Route path="/upload" element={loading ? <div className="page-loading" style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#cbd5e1' }}>Loading...</div> : (user?.role === 'admin' ? <Upload /> : <Gallery />)} />
         <Route path="/profile" element={protectRoute(<Profile />)} />
         <Route path="/chat" element={protectRoute(<Chat />)} />
         <Route path="/admin" element={loading ? <div className="page-loading" style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#cbd5e1' }}>Loading...</div> : (user?.role === 'admin' ? <AdminDashboard /> : <Gallery />)} />

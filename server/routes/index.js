@@ -26,7 +26,7 @@ router.post('/profile/change-password', authenticateJWT, authController.changePa
 router.get('/photos', photoController.getAllPhotos);
 router.get('/photos/image/:id', photoController.serveImage);
 router.get('/photos/:id', photoController.getPhoto);
-router.post('/photos/upload', authenticateJWT, upload.array('photos', 20), photoController.uploadPhoto);
+router.post('/photos/upload', authenticateJWT, isAdmin, upload.array('photos', 20), photoController.uploadPhoto);
 router.delete('/photos/:id', authenticateJWT, photoController.deletePhoto);
 
 router.get('/comments/:photoId', (req, res) => {

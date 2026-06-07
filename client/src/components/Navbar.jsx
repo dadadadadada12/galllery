@@ -15,7 +15,7 @@ const Navbar = () => {
       <div className="nav-links">
         <Link to="/">Home</Link>
         <Link to="/gallery">Gallery</Link>
-        {user && <Link to="/upload">Upload</Link>}
+        {user && user.role === 'admin' && <Link to="/upload">Upload</Link>}
         {user && <Link to="/profile">Profile</Link>}
         {user && <Link to="/chat">Chat</Link>}
         {user?.role === 'admin' && <Link to="/admin">Admin</Link>}

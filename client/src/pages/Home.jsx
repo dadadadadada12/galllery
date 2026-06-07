@@ -123,7 +123,7 @@ const Home = () => {
       </section>
 
       <section className="quick-links">
-        <Link to="/upload">upload</Link>
+        {user && user.role === 'admin' && <Link to="/upload">upload</Link>}
         <Link to="/profile">profile</Link>
         <Link to="/gallery">gallery</Link>
       </section>
