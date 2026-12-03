@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../store/authContext.jsx';
 import PhotoGrid from '../components/PhotoGrid.jsx';
 import Lightbox from '../components/Lightbox.jsx';
 import api from '../services/api.js';
-
 const Home = () => {
   const [featured, setFeatured] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -12,8 +12,8 @@ const Home = () => {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [zoomedPhotoIndex, setZoomedPhotoIndex] = useState(null);
   const [showLightbox, setShowLightbox] = useState(false);
+  const { user } = useAuth();
   const heroPhoto = featured[index] || null;
-
   useEffect(() => {
     const loadFeatured = async () => {
       try {
@@ -96,7 +96,7 @@ const Home = () => {
                 className={`hero-bg hero-bg-current ${isTransitioning ? 'fade-in' : ''}`}
               />
             ) : (
-              <img src="/placeholder-hero.jpg" alt="placeholder" className="hero-bg hero-bg-current" />
+              <div className="hero-bg hero-bg-current" style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)' }} />
             )}
           </div>
           <div className="hero-overlay" />

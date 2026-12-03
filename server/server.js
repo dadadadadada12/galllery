@@ -15,13 +15,34 @@ const { syncModels, User, ChatMessage, Photo } = require('./models');
 const passport = require('passport');
 
 const app = express();
+app.set('trust proxy', 1);
 
-// Configure allowed client origins (support common dev ports)
-const allowedOrigins = [process.env.CLIENT_URL || 'http://localhost:5174', 'http://localhost:5174'].filter(Boolean);
+// Configure allowed client origins (support production, preview, and dev ports)
+const configuredOrigins = (process.env.CLIENT_URL || 'http://localhost:5174')
+  .split(',')
+  .map((url) => url.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+const allowedOrigins = [
+  ...configuredOrigins,
+  'https://galllery-client.vercel.app',
+  'https://galllery-client-i8ok8x2d2-mihrete99-1694s-projects.vercel.app',
+  'http://localhost:5174',
+  'http://localhost:5173',
+  'http://127.0.0.1:5174',
+  'http://127.0.0.1:5173',
+];
+
+const vercelPreviewRegex = /^https:\/\/galllery-client(-[a-z0-9-]+)?(-mihrete99-1694s-projects)?\.vercel\.app$/;
+
+const isOriginAllowed = (origin) => {
+  if (!origin) return true;
+  return allowedOrigins.includes(origin) || vercelPreviewRegex.test(origin);
+};
+
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin)) return callback(null, true);
+    if (isOriginAllowed(origin)) return callback(null, true);
     return callback(new Error('CORS policy: Origin not allowed'));
   },
   credentials: true,
@@ -53,7 +74,10 @@ app.use(errorHandler);
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      if (isOriginAllowed(origin)) return callback(null, true);
+      return callback(new Error('CORS policy: Origin not allowed'));
+    },
     methods: ['GET', 'POST'],
     credentials: true,
   },
@@ -125,7 +149,7 @@ io.on('connection', (socket) => {
 
 app.set('io', io);
 
-const PORT = process.env.PORT || 5000;
+const PORT = Number(process.env.PORT) || 5000;
 
 (async () => {
   try {
@@ -133,8 +157,13 @@ const PORT = process.env.PORT || 5000;
     server.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
+
+    server.on('error', (err) => {
+      console.error('Unable to initialize the server:', err);
+      process.exit(1);
+    });
   } catch (err) {
-    console.error('Unable to initialize the database:', err);
+    console.error('Unable to initialize the server:', err);
     process.exit(1);
   }
 })();

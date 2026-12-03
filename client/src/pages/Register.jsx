@@ -1,11 +1,12 @@
-﻿import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import api from '../services/api.js';
 import { useAuth } from '../store/authContext.jsx';
 
 const Register = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,8 +16,15 @@ const Register = () => {
   const [photoPreview, setPhotoPreview] = useState(null);
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const errorParam = params.get('error');
+    if (errorParam === 'google_auth_failed') {
+      setError('Google sign up was cancelled or failed. Please try again.');
+    } else if (errorParam) {
+      setError('Registration failed. Please try again.');
+    }
     if (user) navigate('/');
-  }, [user, navigate]);
+  }, [user, navigate, location.search]);
 
   useEffect(() => {
     if (!photoFile) {

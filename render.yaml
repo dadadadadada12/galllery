@@ -9,6 +9,8 @@ services:
         value: production
       - key: PORT
         value: 5000
+      - key: DB_DIALECT
+        value: mysql
       - key: DB_HOST
         sync: false
       - key: DB_USER
@@ -19,9 +21,27 @@ services:
         sync: false
       - key: DB_PORT
         value: 3306
+      - key: DB_SSL
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
         sync: false
       - key: SERVER_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
         sync: false

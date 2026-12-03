@@ -49,7 +49,6 @@ router.put('/admin/approve/:id', authenticateJWT, isAdmin, adminController.appro
 router.put('/admin/reject/:id', authenticateJWT, isAdmin, adminController.rejectPhoto);
 
 // Google OAuth (single callback, mode sent via state)
-const serverUrl = process.env.SERVER_URL || 'http://localhost:5000';
 router.get('/auth/google', (req, res, next) => {
   const mode = req.query.mode || 'login';
   const state = JSON.stringify({ mode });
@@ -61,10 +60,25 @@ router.get('/auth/google', (req, res, next) => {
     state,
   })(req, res, next);
 });
-router.get('/auth/google/callback', passport.authenticate('google', {
-  session: false,
-  failureRedirect: `${process.env.CLIENT_URL || 'http://localhost:5174'}/login?error=google_not_registered`,
-}), authController.oauthCallback);
+
+router.get('/auth/google/callback', (req, res, next) => {
+  const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5174').replace(/\/+$/, '');
+  if (req.query.error) {
+    return res.redirect(`${clientUrl}/login?error=google_auth_failed`);
+  }
+  passport.authenticate('google', { session: false }, (err, user, info) => {
+    if (err) {
+      console.error('OAuth callback error:', err);
+      return res.redirect(`${clientUrl}/login?error=google_auth_failed`);
+    }
+    if (!user) {
+      const errCode = info?.message?.includes('not found') ? 'google_not_registered' : 'google_auth_failed';
+      return res.redirect(`${clientUrl}/login?error=${errCode}`);
+    }
+    req.user = user;
+    return authController.oauthCallback(req, res);
+  })(req, res, next);
+});
 
 router.get('/photos/download/:id', (req, res) => {
   res.status(204).end();

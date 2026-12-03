@@ -33,6 +33,7 @@ const PhotoDetail = () => {
   if (!photo) return <div>Loading...</div>;
 
   const canDelete = user && (user.role === 'admin' || String(user.id) === String(photo.userId));
+  const apiBase = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
 
   return (
     <div className="photo-detail">
@@ -44,7 +45,7 @@ const PhotoDetail = () => {
         <p className="photo-stats">Views: {photo.views} | Downloads: {photo.downloads}</p>
         <div className="photo-actions">
           <a
-            href={`/api/photos/download/${photo.id}?resolution=original`}
+            href={`${apiBase}/photos/download/${photo.id}?resolution=original`}
             download
             className="beauty-button"
           >
@@ -55,7 +56,7 @@ const PhotoDetail = () => {
             onChange={(e) => {
               const resolution = e.target.value;
               if (!resolution) return;
-              window.open(`/api/photos/download/${photo.id}?resolution=${resolution}`);
+              window.open(`${apiBase}/photos/download/${photo.id}?resolution=${resolution}`);
             }}
           >
             <option value="">Choose resolution</option>

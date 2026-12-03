@@ -226,12 +226,18 @@ exports.uploadPhoto = async (req, res, next) => {
 
       await User.increment({ storageUsed: file.size }, { where: { id: req.user.id } });
 
-      await Notification.create({
-        userId: 1,
-        type: 'upload_approved',
-        message: `New photo uploaded by ${req.user.username}: ${photo.title}`,
-        relatedPhotoId: photo.id,
-      });
+      try {
+        const admin = await User.findOne({ where: { role: 'admin' }, order: [['id', 'ASC']] });
+        const notifyUserId = admin ? admin.id : req.user.id;
+        await Notification.create({
+          userId: notifyUserId,
+          type: 'upload_approved',
+          message: `New photo uploaded by ${req.user.username}: ${photo.title}`,
+          relatedPhotoId: photo.id,
+        });
+      } catch (notifyErr) {
+        console.warn('Upload notification skipped:', notifyErr.message);
+      }
 
       uploadedPhotos.push(photo);
     }

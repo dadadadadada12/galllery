@@ -1,7 +1,14 @@
 node_modules/
+client/node_modules/
+server/node_modules/
+dist/
+client/dist/
 .env
-server/.env
-client/.env
+*.env
+!*.env.example
+!server/.env.example
 database/
 uploads/
+fetch_response.json
+response.json
 .DS_Store

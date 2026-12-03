@@ -55,14 +55,18 @@ const Chat = () => {
       .catch(() => setStatus('Unable to load chat history.'));
 
     api.get('/photos')
-      .then((res) => setPhotos(res.data.slice(0, 20)))
+      .then((res) => {
+        const list = res.data?.photos || res.data || [];
+        setPhotos(Array.isArray(list) ? list.slice(0, 20) : []);
+      })
       .catch(() => {});
   }, []);
 
   useEffect(() => {
     if (!user) return undefined;
     const token = localStorage.getItem('token');
-    const socket = io(import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000', {
+    const socketUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
+    const socket = io(socketUrl, {
       auth: { token },
       transports: ['websocket'],
     });

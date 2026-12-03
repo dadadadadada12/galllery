@@ -1,4 +1,4 @@
-﻿/* ===== GLOBAL STYLES ===== */
+/* ===== GLOBAL STYLES ===== */
 * {
   margin: 0;
   padding: 0;
@@ -1693,6 +1693,12 @@ button, input, select, textarea {
   max-width: 350px;
   aspect-ratio: 1;
   border: 3px dashed #3b82f6;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1e293b;
+  overflow: hidden;
 }
 
 /* ===== LIGHTBOX ANIMATIONS ===== */
@@ -1725,13 +1731,6 @@ button, input, select, textarea {
     opacity: 1;
     transform: translateY(0);
   }
-}
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #1e293b;
-  overflow: hidden;
 }
 
 .auth-image-frame img {

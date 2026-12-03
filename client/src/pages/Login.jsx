@@ -18,7 +18,11 @@ const Login = () => {
     const params = new URLSearchParams(location.search);
     const errorParam = params.get('error');
     if (errorParam === 'google_not_registered') {
-      setError('Google account not registered. Please register first.');
+      setError('Google account not registered. Please sign up with Google first.');
+    } else if (errorParam === 'google_auth_failed') {
+      setError('Google authentication was cancelled or failed. Please try again.');
+    } else if (errorParam) {
+      setError('Authentication failed. Please try again.');
     }
     if (user) navigate('/');
   }, [user, navigate, location.search]);

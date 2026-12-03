@@ -31,19 +31,32 @@ exports.register = async (req, res, next) => {
       verificationExpires: expiresAt,
     });
 
-    await emailTransporter.sendMail({
-      to: email,
-      subject: 'Your verification code',
-      html: `<p>Your verification code is <strong>${verificationCode}</strong>.</p>
-             <p>This code expires in one hour.</p>`,
-    });
+    try {
+      await emailTransporter.sendMail({
+        to: email,
+        subject: 'Your verification code',
+        html: `<p>Your verification code is <strong>${verificationCode}</strong>.</p>
+               <p>This code expires in one hour.</p>`,
+      });
+    } catch (mailErr) {
+      console.error('Registration email failed:', mailErr);
+      await user.destroy({ force: true }).catch(() => null);
+      return res.status(500).json({ error: 'Unable to send verification email. Please check email server configuration.' });
+    }
 
-    // Notify admins about new registration
-    await Notification.create({
-      userId: 1, // default admin notification
-      type: 'system',
-      message: `New user registered: ${username}`,
-    });
+    // Notify an admin about new registration without failing signup if none exists
+    try {
+      const admin = await User.findOne({ where: { role: 'admin' }, order: [['id', 'ASC']] });
+      if (admin) {
+        await Notification.create({
+          userId: admin.id,
+          type: 'system',
+          message: `New user registered: ${username}`,
+        });
+      }
+    } catch (notifyErr) {
+      console.warn('Admin notification skipped:', notifyErr.message);
+    }
 
     res.status(201).json({ message: 'Registration successful. A verification code has been sent to your email.', email });
   } catch (err) {
@@ -182,7 +195,8 @@ exports.resetPassword = async (req, res, next) => {
 // OAuth callbacks are handled by passport routes, but we generate tokens
 exports.oauthCallback = (req, res) => {
   const token = jwt.sign({ id: req.user.id, role: req.user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
-  res.redirect(`${process.env.CLIENT_URL}/oauth?token=${token}`);
+  const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5174').replace(/\/+$/, '');
+  res.redirect(`${clientUrl}/oauth?token=${token}`);
 };
 
 // Get current user profile
